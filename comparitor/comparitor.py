@@ -103,7 +103,6 @@ from pathlib import Path
 import configargparse
 import numpy as np
 import pandas as pd
-from vllm import LLM
 
 from models import MAX_MODEL_LEN, MODELS
 
@@ -481,6 +480,9 @@ def run_compare(args):
     prompt = args.prompt.strip()
 
     if args.model != "human":
+        # Late import: since vllm is very expensive to import
+        from vllm import LLM
+
         model = MODELS[args.model]
         llm = LLM(
             model=model.name,
