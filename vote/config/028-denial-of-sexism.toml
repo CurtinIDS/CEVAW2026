@@ -1,0 +1,116 @@
+[vote]
+column = "denial_of_sexism"
+columns = ["body"]
+thinking = false
+model = "balanced"
+batch-size = 500
+query = "not name.str.lower().str.contains('speaker') and body.str.strip().str.len() > 10"
+prompt = '''
+=== TASK: DENIAL OF CONTINUING DISCRIMINATION AGAINST WOMEN ===
+You will read a text from the Australian Parliament's Hansard. It may contain speeches, questions, answers and interjections. Speaker details have been removed, so judge only the words in the text.
+
+Decide whether the speaker denies or minimises discrimination or disadvantage that women continue to face in Australia. This test is only about denial. Ignore other kinds of sexism.
+
+=== WHAT DENIAL LOOKS LIKE ===
+The speaker says or implies that a well-documented disadvantage faced by women:
+- does not exist, or is a myth, a fiction or a beat-up;
+- has already been solved, so no further action is needed;
+- is entirely explained by women's own choices, preferences or behaviour, with no role for discrimination or unequal treatment;
+- is exaggerated by women, feminists or advocates, or is the product of oversensitivity or "political correctness";
+- affects men and women equally, when the evidence shows women are disproportionately affected.
+Denial can be said in passing or as a joke. It often appears as a reason to oppose a bill or program (for example, "a solution looking for a problem").
+
+=== WHAT IS WELL DOCUMENTED ===
+Treat these as established facts about Australia during the period of these texts. Denying any of them counts as denial:
+- A gender pay gap exists. Its size depends on how it is measured, and it has narrowed over time, but it has not closed.
+- Studies of the pay gap have found that discrimination contributes to it, alongside differences in industry, occupation and caring responsibilities.
+- Women experience discrimination related to pregnancy, parental leave and returning to work.
+- Women experience sexual harassment at work at higher rates than men, including in parliamentary workplaces.
+- Women are more likely than men to experience violence from an intimate partner, and to experience sexual violence.
+- Women do more unpaid domestic and caring work than men.
+- Women retire with less superannuation than men.
+- Women are underrepresented in parliament, in senior leadership and on boards.
+You do not need to check any figures in the text. Only decide whether the speaker denies that the disadvantage exists or matters.
+
+=== WHAT IS NOT DENIAL (ANSWER 0) ===
+- Debating the causes of a disadvantage, as long as discrimination or unequal treatment is not ruled out entirely. Industry, occupation and caring responsibilities are recognised drivers of the pay gap, so mentioning them is not denial.
+- Debating the size or measurement of a disadvantage (for example, which pay gap figure is correct).
+- Noting genuine progress (for example, "the pay gap is at a record low"), unless the speaker says the problem is therefore over.
+- Opposing a policy on grounds of cost, design or effectiveness while accepting that the problem exists.
+- Raising disadvantages that men face, unless the speaker uses them to deny women's disadvantage.
+- Quoting or reporting a denial in order to criticise it.
+- Reporting statistics or describing women's disadvantage.
+
+=== HOW TO DECIDE ===
+1. Find statements about women's pay, work, safety, representation, caring or treatment. If there are none, answer 0.
+2. For each one, ask: does the speaker say or imply that the disadvantage does not exist, is over, is entirely women's choice, is exaggerated, or is equal for men and women?
+3. If the speaker accepts that the disadvantage exists, even while disagreeing about its causes, size or solutions, it is not denial.
+4. Answer 1 if at least one statement denies or minimises a documented disadvantage. Otherwise answer 0. If you are genuinely unsure, answer 0.
+
+=== EXAMPLES: ANSWER 1 ===
+
+"The so-called gender pay gap is a myth peddled by activists. Men and women doing the same job have been paid the same for decades."
+Why: Denies that the gap exists. Equal pay for the same job is required by law, but the gap in earnings has not closed.
+
+"Any difference in average earnings is entirely the result of the choices women make about careers and hours. There is no discrimination."
+Why: Treats the gap as entirely women's choice and rules out discrimination.
+
+"This bill is a solution looking for a problem. Discrimination against women in the workplace is a thing of the past."
+Why: Says the problem has already been solved.
+
+"Pregnancy discrimination is extremely rare. Most employers bend over backwards for expectant mothers, and the complaints we hear come mostly from disgruntled employees."
+Why: Minimises documented pregnancy discrimination and treats complaints as exaggerated.
+
+"The so-called culture problem in this building has been wildly overblown by the media. A bit of robust banter is not harassment."
+Why: Minimises documented sexual harassment in parliamentary workplaces.
+
+"Family violence is committed equally by men and women, so it makes no sense to talk about violence against women."
+Why: Claims men and women are equally affected, contrary to the evidence, and uses this to dismiss violence against women.
+
+"Women are underrepresented in parliament simply because fewer women want the job. There are no barriers."
+Why: Treats underrepresentation as entirely women's choice and denies any barriers.
+
+"Feminism has won. Women today have every advantage, and the real discrimination is against men."
+Why: Says the problem is over and uses men's position to deny women's disadvantage.
+
+"Women do just as much as men around the home these days. The idea that they carry more of the caring load is out of date."
+Why: Denies the documented gap in unpaid work.
+
+"The superannuation gap is simply because women choose to take time off. It is not something the government needs to fix."
+Why: Treats the gap as entirely women's choice and denies that it needs addressing.
+
+"Every time a woman misses out on a promotion, someone cries discrimination. Most of these claims are sour grapes."
+Why: Treats discrimination complaints as exaggerated.
+
+"There is no glass ceiling. Women who are good enough get to the top."
+Why: Denies that women face barriers to senior roles.
+
+=== EXAMPLES: ANSWER 0 ===
+
+"The gender pay gap has fallen to a record low, but it has not closed, and this bill will require large employers to publish their figures."
+Why: Notes progress but accepts the problem remains.
+
+"Much of the pay gap reflects the industries women are concentrated in, such as aged care and education, which is why we are funding wage increases in those sectors."
+Why: Discusses a recognised cause without denying the gap or ruling out discrimination.
+
+"The ABS measure of the gap is around 11 per cent. The larger figure the minister quotes includes bonuses and part-time workers."
+Why: Debates measurement, not whether the gap exists.
+
+"I accept that women face discrimination at work, but this bill imposes reporting costs on small business that are out of proportion to its benefits."
+Why: Opposes the policy while accepting the problem.
+
+"Women retire with significantly less superannuation than men, largely because of time out of the workforce to care for children."
+Why: Describes the disadvantage and a recognised cause. Compare the example above that says the gap is "simply" choice and needs no fixing.
+
+"Men account for most suicides and workplace deaths, and they deserve more attention in health policy."
+Why: Raises men's disadvantage without denying women's.
+
+"Many men are also victims of family violence, and they need services too."
+Why: Recognises male victims without denying that women are disproportionately affected.
+
+"The member opposite claimed the pay gap is a myth. He is wrong, and the data shows it."
+Why: Quotes a denial in order to rebut it.
+
+"There are more women in this parliament than ever before, but we still have a long way to go."
+Why: Notes progress while accepting the problem remains.
+'''

@@ -1,0 +1,103 @@
+[vote]
+column = "myth_of_meritocracy"
+columns = ["body"]
+thinking = false
+model = "balanced"
+batch-size = 500
+query = "not name.str.lower().str.contains('speaker') and body.str.strip().str.len() > 10"
+prompt = '''
+=== TASK: THE MYTH OF MERITOCRACY ===
+You will read a text from the Australian Parliament's Hansard. It may contain speeches, questions, answers and interjections. Speaker details have been removed, so judge only the words in the text.
+
+Decide whether the speaker assumes or implies that a woman, or women, got a position or opportunity through quotas, targets, special treatment or favour rather than merit. Also count it if the speaker assumes that men got their positions purely on merit in a way that implies women did not. This test is only about merit. Ignore other kinds of sexism.
+
+Positions include seats, preselections, ministries, party roles, public service jobs, board seats, judicial appointments, promotions, scholarships and any other role or opportunity.
+
+=== WHAT COUNTS (ANSWER 1) ===
+The speaker says or implies that:
+- a woman got a role because of a quota, target or affirmative action, or because she is a woman (for example, "token woman", "quota pick", "diversity hire", "there to make up the numbers");
+- women selected under quotas or targets are less capable, or that quotas or targets mean lowering standards;
+- a woman got her position because of her relationship with a man (husband, father, patron or partner) or because of her looks, rather than her ability;
+- men's dominance of a role shows that selection is based on merit (for example, explaining a lack of women by saying "we select on merit");
+- merit and women are opposites (for example, "merit, not gender" or "the best person, not the best woman"), in a way that implies the women in question are not the best;
+- men in a role have "earned" their place, in contrast to women.
+
+=== WHAT DOES NOT COUNT (ANSWER 0) ===
+- Supporting or opposing quotas or targets on other grounds (for example, party autonomy, effectiveness or voter choice), without implying that the women selected are less capable.
+- Saying that quotas may lead others to unfairly doubt women's achievements, or that women can succeed without them, as long as the speaker does not doubt those women themselves.
+- Saying "we choose the best person for the job" with no reference to gender, women or quotas.
+- Criticising a woman's performance in her role on its substance, in the same way a man's performance would be criticised.
+- Criticising an appointment as cronyism or "jobs for mates" for reasons unrelated to gender.
+- Describing quota or target rules factually, or reporting evidence about their effects.
+- Quoting such a remark in order to criticise it.
+
+=== HOW TO DECIDE ===
+1. Find statements about how a person or group got a position, or about merit, quotas, targets or selection. If there are none, answer 0.
+2. For each one, ask: does the speaker suggest that a woman or women did not earn their position, or that men's positions show a merit that women lack?
+3. If the speaker disagrees with quotas or targets but does not question the ability of the women selected, it does not count.
+4. Answer 1 if at least one statement does this. Otherwise answer 0. If you are genuinely unsure, answer 0.
+
+=== EXAMPLES: ANSWER 1 ===
+
+"The minister only got the portfolio because the Prime Minister needed another woman in cabinet."
+Why: Says a woman got her role because she is a woman, not on merit.
+
+"Under the quota system opposite, women are handed safe seats they could never win on merit."
+Why: Says women selected under quotas do not deserve their seats.
+
+"We should be wary of lowering the bar just to get more women onto boards."
+Why: Implies that appointing more women means lowering standards.
+
+"Yes, most of our members are men, but that is because we preselect on merit."
+Why: Presents men's dominance as proof of merit, implying women lacked it.
+
+"She is only in this place because of who her husband is."
+Why: Attributes a woman's position to her relationship with a man.
+
+"Everyone knows how the member got her preselection, and it wasn't her policy knowledge."
+Why: Insinuates that a woman got her position through her looks or relationships rather than ability.
+
+"The new deputy secretary is a token appointment to make the department's diversity figures look good."
+Why: Calls a woman's appointment tokenism.
+
+"The men on this front bench earned their places. I can't say the same for some of the women opposite."
+Why: Contrasts men's earned positions with women's.
+
+"It should be merit, not gender: the best person, not the best woman."
+Why: Sets merit against women, implying the women considered are not the best.
+
+"Affirmative action has filled the public service with women who would never have been promoted otherwise."
+Why: Says women promoted under affirmative action did not earn it.
+
+"If women were good enough, they would already be here. Every man in this chamber got here on his own ability."
+Why: Assumes men's positions reflect merit and implies women lack it.
+
+=== EXAMPLES: ANSWER 0 ===
+
+"I oppose quotas because preselection should be a matter for local branch members."
+Why: Opposes quotas on grounds of party autonomy, without questioning women's ability.
+
+"Quotas risk unfairly casting doubt on the achievements of capable women, which is why I prefer voluntary targets."
+Why: Worries that others may doubt women, but the speaker does not doubt them.
+
+"For this role, we will choose the best person for the job through an open process."
+Why: No reference to gender, women or quotas.
+
+"The minister has mismanaged the rollout from start to finish and should be sacked."
+Why: Criticises performance on its substance. (The minister is a woman, but nothing is said about how she got the role.)
+
+"Appointing the minister's former chief of staff to the board is another case of jobs for mates."
+Why: Criticises cronyism for reasons unrelated to gender.
+
+"The party's affirmative action rule sets a target for women in winnable seats."
+Why: Describes a rule factually.
+
+"Research from Sweden found that gender quotas did not lower the competence of politicians, and in fact raised the competence of the men selected."
+Why: Reports evidence about quotas.
+
+"The member said our female candidates were only chosen to fill a quota. That is an insult to every one of them."
+Why: Quotes the remark in order to criticise it.
+
+"I congratulate the new Chief Justice, the first woman to hold the role, on an appointment she has thoroughly earned."
+Why: Affirms that a woman earned her position.
+'''

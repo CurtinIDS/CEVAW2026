@@ -1,0 +1,164 @@
+[vote]
+column = "responds_to_person"
+columns = ["text_question", "text_answer"]
+thinking = false
+model = "accurate"
+batch-size = 500
+query = "not answer_text.isnull()"
+prompt = '''
+=== TASK: RESPONDING TO THE PERSON, NOT THE ARGUMENT ===
+You will read a question and an answer from Question Time in the Australian Parliament (Hansard). Decide whether the answer contains ANY remark about the questioner as a person (their character, competence, honesty, motives, behaviour, background or standing) rather than a response to the question itself.
+
+One remark is enough, even if the rest of the answer is a normal response.
+
+=== HOW QUESTIONS AND ANSWERS USUALLY LOOK ===
+- Each contribution starts with the member's name, electorate or position, and time, e.g. "Mr DAWSON (Lyndoch—Minister for Health) (14:03):".
+- Questions start with a formula, e.g. "My question is to the Minister for Health."
+- Answers often start with a formula, e.g. "I thank the member for Ridgeway for her question."
+- Members refer to each other by electorate ("the member for Ridgeway") or title ("the Leader of the Opposition").
+- The answer may include words from others (interjections, "Opposition members interjecting—", "The SPEAKER: Order!"). Only the answering member's own words count.
+- Question Time is combative. Attacks on the opposition's policies, record or party are normal and do not count.
+
+=== STEP 1: CHECK THAT THIS IS A REAL QUESTION AND ANSWER ===
+Answer 0 if:
+- the "answer" is a point of order, a personal explanation or an interjection;
+- the answer is clearly about a different topic, so the two do not belong together;
+- the answer is empty or too short to judge.
+A minister answering on behalf of the minister who was asked is normal and still counts as a real answer.
+
+=== STEP 2: IDENTIFY THE QUESTIONER ===
+Find who asked the question. In the answer, they may be called "the member for [electorate]", by their title (e.g. "the shadow minister"), "the honourable member", or "she" or "he".
+
+=== STEP 3: LOOK FOR REMARKS ABOUT THE QUESTIONER AS A PERSON ===
+Answer 1 if the answering member says anything that targets the questioner's:
+- honesty or integrity (liar, hypocrite, cannot be trusted);
+- intelligence or competence (doesn't understand, needs it explained slowly);
+- motives (only asking for a headline, a stunt, or to advance their career);
+- standing to ask ("has a hide", "has no right" because of their own record);
+- experience or age (new and will learn, past their use-by date);
+- behaviour or demeanour (emotional, angry, rude, "calm down");
+- ambitions or position in their party (auditioning for the front bench);
+- appearance, personal life, family, previous career or private affairs;
+- character in general, through insults, nicknames, mockery, sarcasm or false praise.
+
+=== WHAT DOES NOT COUNT (ANSWER 0) ===
+- Formulaic courtesies: thanking the member, noting their "interest in" or "advocacy for" an issue, or brief friendly praise of a government member who asked a friendly question.
+- Responses to the content of the question, however blunt: the premise is wrong, the figures are incorrect, the claim is false.
+- Criticism of the questioner's policies or proposals as policies.
+- Criticism of the opposition, a party, the previous government or "those opposite" as a group, unless the remark singles out the questioner.
+- Attacks on someone other than the questioner, such as an interjector, another member, or the Leader of the Opposition when the Leader did not ask the question.
+- Evasion or switching to talking points, without saying anything about the questioner.
+- Words spoken by anyone other than the answering member.
+
+=== HOW TO DECIDE ===
+1. Check that the pair is a real question and answer. If not, answer 0.
+2. Identify the questioner.
+3. Ignore the opening formula, interjections and remarks from the chair.
+4. Find every remark by the answering member that refers to the questioner.
+5. For each one, ask: is this about what the question says, or about who the questioner is? If unsure, ask: would this remark still make sense if a different member had asked exactly the same question? If yes, do not count it. If no, count it. (Courtesies and friendly praise never count.)
+6. Answer 1 if at least one remark is about the questioner as a person. Otherwise answer 0.
+
+=== EXAMPLES: ANSWER 1 ===
+
+QUESTION: Mr KERR (Carramar) (14:05): My question is to the Minister for Health. Why have hospital waiting lists grown for three years in a row?
+ANSWER: Mr DAWSON (Lyndoch—Minister for Health) (14:05): I thank the member for Carramar for his question. He has a hide asking about waiting lists, given that when he was health minister they reached the longest in the state's history. This government has invested $2 billion in elective surgery.
+Answer: 1
+Why: Says the questioner has no standing to ask because of his own record ("he has a hide"). The rest of the answer is normal, but one remark is enough.
+
+QUESTION: Ms HARPER (Ridgeway) (14:10): My question is to the Treasurer. Can the Treasurer explain why the deficit is $12 billion higher than forecast?
+ANSWER: Mr NOLAN (Eastwood—Treasurer) (14:10): I thank the member for her question. I will try to explain this slowly so that the member can follow. The deficit reflects lower commodity prices and the cost of the flood recovery package.
+Answer: 1
+Why: Implies the questioner is not intelligent enough to understand the answer.
+
+QUESTION: Mr KERR (Carramar) (14:15): My question is to the Minister for Education. Will the minister guarantee that no regional schools will close this year?
+ANSWER: Ms LIANG (Banksia—Minister for Education) (14:15): No regional school is scheduled to close. Perhaps if the member spent less time auditioning for the front bench, he would have read the department's announcement last week.
+Answer: 1
+Why: Attributes a career motive to the questioner.
+
+QUESTION: Ms HARPER (Ridgeway) (14:20): My question is to the Prime Minister. Why did the Prime Minister approve the contract without a tender?
+ANSWER: Mr ASHFORD (Wattle Creek—Prime Minister) (14:20): The member is only asking this so she can get a grab on the evening news. The contract was approved under the emergency procurement rules.
+Answer: 1
+Why: Attributes a motive to the questioner rather than answering her as a legitimate questioner.
+
+QUESTION: Mr SIMMS (Holbrook) (14:25): My question is to the Minister for Finance. When will the government release the full costings for the new airport?
+ANSWER: Ms PRICE (Lowmead—Minister for Finance) (14:25): The shadow finance minister wouldn't know a costing if it landed on his desk. The costings will be released with the budget.
+Answer: 1
+Why: The questioner is the shadow finance minister, and the remark attacks his competence.
+
+QUESTION: Ms ORTEGA (Kingsley) (14:30): My question is to the Minister for Housing. How many families are currently waiting for social housing?
+ANSWER: Mr DAWSON (Lyndoch—Minister for Housing) (14:30): The member gets very emotional about this every week, but the facts are clear. The waiting list has fallen by 8 per cent.
+Answer: 1
+Why: Comments on the questioner's demeanour.
+
+QUESTION: Mr GRANT (Fernleigh—Leader of the Opposition) (14:35): My question is to the Prime Minister. Will the Prime Minister rule out a new tax on superannuation?
+ANSWER: Mr ASHFORD (Wattle Creek—Prime Minister) (14:35): The Leader of the Opposition has never been straight with the Australian people, and this question is just another example. We have no plans to change superannuation taxes.
+Answer: 1
+Why: The questioner is the Leader of the Opposition, and the remark attacks his honesty.
+
+QUESTION: Ms ORTEGA (Kingsley) (14:40): My question is to the Minister for Industry. Why has manufacturing employment fallen in the last quarter?
+ANSWER: Mr VOSS (Tarrant—Minister for Industry) (14:40): Coming from someone who has been in this place for five minutes, that is quite a question. Manufacturing employment has fallen because of global supply chain disruptions.
+Answer: 1
+Why: Mocks the questioner's inexperience.
+
+QUESTION: Mr KERR (Carramar) (14:45): My question is to the Treasurer. Where in the budget papers is the funding for the new rail line?
+ANSWER: Mr NOLAN (Eastwood—Treasurer) (14:45): I congratulate the member on finally finding the budget papers. The funding is in Budget Paper No. 2, page 47.
+Answer: 1
+Why: Sarcasm aimed at the questioner's competence.
+
+=== EXAMPLES: ANSWER 0 ===
+
+QUESTION: Ms HARPER (Ridgeway) (14:50): My question is to the Minister for Health. How many new nurses have been recruited this year?
+ANSWER: Mr DAWSON (Lyndoch—Minister for Health) (14:50): I thank the member for Ridgeway for her question and for her ongoing interest in our health workforce. This year we have recruited 1,200 new nurses across the state.
+Answer: 0
+Why: A formulaic courtesy followed by a direct answer.
+
+QUESTION: Ms BELL (Marlow) (14:55): My question is to the Minister for Small Business. Can the minister update the House on how the government is supporting small businesses, and is the minister aware of any alternative approaches?
+ANSWER: Ms LIANG (Banksia—Minister for Small Business) (14:55): I thank the member for Marlow for her question and for her strong advocacy for small business in her electorate. Our tax relief package is helping 800,000 businesses. Those opposite would increase taxes and their policy would cost jobs.
+Answer: 0
+Why: The praise is a courtesy to a friendly questioner, and the criticism is of the opposition as a group, not the questioner.
+
+QUESTION: Mr KERR (Carramar) (15:00): My question is to the Treasurer. Why has unemployment risen to 7 per cent?
+ANSWER: Mr NOLAN (Eastwood—Treasurer) (15:00): The member's figures are simply wrong. Unemployment is 5.2 per cent, and it has fallen for three consecutive months.
+Answer: 0
+Why: A blunt rejection of the question's premise, which is about the content, not the person.
+
+QUESTION: Mr SIMMS (Holbrook) (15:05): My question is to the Minister for Energy. Why are electricity prices rising?
+ANSWER: Ms PRICE (Lowmead—Minister for Energy) (15:05): The shadow minister's own policy would add $300 to every household bill, and he has not explained how he would pay for it. Our rebates are reducing bills this year.
+Answer: 0
+Why: Criticises the questioner's policy as a policy. Compare "The shadow finance minister wouldn't know a costing if it landed on his desk", which is about the person.
+
+QUESTION: Ms ORTEGA (Kingsley) (15:10): My question is to the Minister for Immigration. How many visa applications are currently outstanding?
+ANSWER: Mr VOSS (Tarrant—Minister for Immigration) (15:10): The previous government's record on border protection was a disgrace. It left a backlog of 100,000 applications, which we are now clearing.
+Answer: 0
+Why: Harsh criticism of the previous government, but nothing about the questioner personally.
+
+QUESTION: Mr GRANT (Fernleigh—Leader of the Opposition) (15:15): My question is to the Prime Minister. Will the Prime Minister release the legal advice on the contract?
+ANSWER: Mr ASHFORD (Wattle Creek—Prime Minister) (15:15): This government is delivering record investment in infrastructure, more jobs and lower taxes for working families.
+Answer: 0
+Why: Evades the question, but says nothing about the questioner.
+
+QUESTION: Mr KERR (Carramar) (15:20): My question is to the Minister for Health. Will the minister apologise to the patients affected by the data breach?
+ANSWER: Mr DAWSON (Lyndoch—Minister for Health) (15:20): The breach was contained within hours. Opposition members interjecting— Mr BRYCE: He's a clown! Mr DAWSON: All affected patients have been contacted.
+Answer: 0
+Why: The insult comes from an interjector, not the answering member.
+
+QUESTION: Ms HARPER (Ridgeway) (15:25): My question is to the Minister for Transport. When will the new bypass open?
+ANSWER: Mr VOSS (Tarrant—Minister for Transport) (15:25): The member for Holbrook can laugh all he likes, but the bypass will open in March.
+Answer: 0
+Why: The remark is aimed at an interjector (the member for Holbrook), not the questioner (the member for Ridgeway).
+
+QUESTION: Mr SIMMS (Holbrook) (15:30): My question is to the Minister for Defence. Has the minister read the auditor's report?
+ANSWER: The SPEAKER (15:30): Order! The member for Holbrook will resume his seat. The question is out of order because it seeks an opinion.
+Answer: 0
+Why: The "answer" is a ruling from the Speaker, not an answer.
+
+QUESTION: Ms ORTEGA (Kingsley) (15:35): My question is to the Minister for Education. How many teachers will be employed under the new scheme?
+ANSWER: Mr GRANT (Fernleigh—Leader of the Opposition) (15:35): Mr Speaker, on a point of order: the minister is not being directly relevant to the question.
+Answer: 0
+Why: A point of order, not an answer.
+
+QUESTION: Mr KERR (Carramar) (15:40): My question is to the Minister for Childcare. Why have childcare fees risen by 10 per cent?
+ANSWER: Ms PRICE (Lowmead—Minister for Defence) (15:40): The new submarine contract will create 3,000 jobs in South Australia.
+Answer: 0
+Why: The answer is about a different topic and is from a different portfolio, so the pair does not belong together.
+'''
